@@ -1,0 +1,23 @@
+{
+  "name": "AI Video Editor Cloud",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/ffmpeg:1": {}
+  },
+  "postCreateCommand": "rustup update stable && rustup default stable && rustc --version && cargo --version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "ms-vscode.makefile-tools"
+      ]
+    }
+  },
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": {
+      "label": "EffectCraft Web Preview",
+      "onAutoForward": "notify"
+    }
+  }
+}
