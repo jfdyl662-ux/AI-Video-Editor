@@ -1,20 +1,43 @@
 {
-  "name": "AI Video Editor Cloud",
+  "name": "AI Video Editor Cloud + Freefield",
   "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/ffmpeg:1": {}
+    "ghcr.io/devcontainers/features/ffmpeg:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.11"
+    }
   },
-  "postCreateCommand": "rustup update stable && rustup default stable && rustc --version && cargo --version",
+  "postCreateCommand": "rustup update stable && rustup default stable && rustc --version && cargo --version && if [ ! -d /workspaces/freefield/.git ]; then git clone --depth 1 https://github.com/neuregex/freefield.git /workspaces/freefield; else git -C /workspaces/freefield pull --ff-only; fi && cd /workspaces/freefield && npm ci",
   "customizations": {
     "vscode": {
       "extensions": [
         "rust-lang.rust-analyzer",
-        "ms-vscode.makefile-tools"
+        "ms-vscode.makefile-tools",
+        "dbaeumer.vscode-eslint"
       ]
     }
   },
-  "forwardPorts": [8765],
+  "forwardPorts": [3000, 8000, 8188, 8189, 8765],
   "portsAttributes": {
+    "3000": {
+      "label": "Freefield Studio",
+      "onAutoForward": "notify"
+    },
+    "8000": {
+      "label": "Freefield Gateway",
+      "onAutoForward": "silent"
+    },
+    "8188": {
+      "label": "ComfyUI Backend",
+      "onAutoForward": "silent"
+    },
+    "8189": {
+      "label": "Comfy API Proxy",
+      "onAutoForward": "silent"
+    },
     "8765": {
       "label": "EffectCraft Web Preview",
       "onAutoForward": "notify"
