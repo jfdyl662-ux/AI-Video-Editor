@@ -1,0 +1,54 @@
+name: Freefield integration check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-freefield:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out editor repository
+        uses: actions/checkout@v4
+
+      - name: Check out Freefield engine
+        uses: actions/checkout@v4
+        with:
+          repository: neuregex/freefield
+          ref: main
+          path: vendor/freefield
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.6'
+          cache: npm
+          cache-dependency-path: vendor/freefield/package-lock.json
+
+      - name: Install Freefield dependencies
+        working-directory: vendor/freefield
+        run: npm ci
+
+      - name: Validate Freefield app catalog
+        working-directory: vendor/freefield
+        run: npm run validate
+
+      - name: Run Freefield tests
+        working-directory: vendor/freefield
+        run: npm test
+
+      - name: Type-check Freefield
+        working-directory: vendor/freefield
+        run: npm run typecheck
+
+      - name: Confirm GPU backend is intentionally external
+        run: |
+          echo "Freefield source and studio checks passed."
+          echo "Video generation still requires a separately provisioned GPU backend and model weights."
