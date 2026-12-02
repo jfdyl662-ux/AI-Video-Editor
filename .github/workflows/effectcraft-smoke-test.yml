@@ -1,0 +1,47 @@
+name: EffectCraft cloud smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-render-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libasound2-dev libudev-dev libx11-dev libxkbcommon-dev libwayland-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Fetch EffectCraft source
+        run: git clone --depth 1 https://github.com/storytold/effectcraft.git effectcraft
+
+      - name: Build headless renderer
+        working-directory: effectcraft
+        run: cargo build --release -p effectcraft-cli
+
+      - name: Render built-in demo to MP4
+        working-directory: effectcraft
+        run: cargo run --release -p effectcraft-cli -- render --out ../effectcraft-smoke-test.mp4
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: effectcraft-smoke-test
+          path: effectcraft-smoke-test.mp4
+          if-no-files-found: error
+          retention-days: 3
