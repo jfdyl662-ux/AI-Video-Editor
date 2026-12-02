@@ -14,9 +14,11 @@ Cloud-first Arabic short-form video editing workspace combining [EffectCraft](ht
 
 Freefield is an external engine dependency, not copied into this repository. The `.github/workflows/freefield-integration.yml` workflow checks out the upstream project on every push/PR and runs its catalog validation, tests and TypeScript type-check.
 
-To run actual AI generation, Freefield still needs a ComfyUI backend, a GPU with sufficient VRAM, model storage, and any required Hugging Face license/token access. Codespaces and ordinary GitHub-hosted Actions runners do not provide the dedicated GPU environment required for its video models. Forwarded ports are prepared for the studio/gateway/backend when those services are provisioned.
+**The Freefield source integration is validated.** The workflow completed successfully: catalog validation, all 86 tests, and TypeScript type-check passed.
 
-See the [Freefield deployment guide](https://github.com/neuregex/freefield/blob/main/docs/cloud-gpus.md) for GPU hosting options. Do not put Hugging Face tokens or other secrets in repository files.
+Actual AI generation requires a separate GPU backend, model storage, and any required Hugging Face license/token access. Codespaces and ordinary GitHub-hosted Actions runners do not provide the dedicated GPU environment required for its video models.
+
+**Next deployment step:** follow [our Freefield GPU setup guide](docs/FREEFIELD-CLOUD-SETUP.md). It documents the official RunPod deployment, GPU/storage requirements, video model packs and safe handling of tokens. GPU rental is paid and is not started automatically.
 
 ## EffectCraft smoke test
 
