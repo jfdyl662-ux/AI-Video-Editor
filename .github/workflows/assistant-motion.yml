@@ -1,0 +1,31 @@
+name: Assistant-authored motion design
+on:
+  push:
+    paths:
+      - "assistant-motion/**"
+      - ".github/workflows/assistant-motion.yml"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install pillow arabic-reshaper python-bidi
+      - name: Render original motion graphics
+        run: python assistant-motion/render.py
+      - name: Verify MP4
+        run: ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 assistant-motion/assistant-cut.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: assistant-authored-motion-mp4
+          path: assistant-motion/assistant-cut.mp4
+          retention-days: 3
