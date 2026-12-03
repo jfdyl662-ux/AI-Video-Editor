@@ -1,0 +1,1 @@
+Original Arabic kinetic typography motion graphics render. Triggered by push to assistant-motion/**. Output: assistant-motion/assistant-cut.mp4 as Actions artifact.
