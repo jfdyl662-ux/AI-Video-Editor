@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><meta name="viewport" content="width=720, height=1280"/>
+<script src="assets/gsap.min.js"></script><script src="assets/CustomEase.min.js"></script>
+<style>
+@font-face{font-family:"Beiruti";src:url("assets/Beiruti-VF.ttf");font-weight:200 900;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:720px;height:1280px;overflow:hidden;background:#0b1620}
+#root{width:720px;height:1280px;position:relative;font-family:"Beiruti";direction:rtl}
+.w{position:absolute;left:0;width:720px;text-align:center;line-height:1.25}
+#a{top:520px;font-size:112px;font-weight:900;background:linear-gradient(180deg,#d6faf4,#5cc3e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#b{top:660px;font-size:72px;font-weight:500;color:#f6f3ea}
+.mask{overflow:hidden;display:block}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="720" data-height="1280">
+  <div id="wa" class="w clip mask" data-start="0" data-duration="3" data-track-index="0" style="top:520px"><span id="a" style="position:static;display:inline-block">غيّر حياتهم!</span></div>
+  <div id="b" class="w clip" data-start="0" data-duration="3" data-track-index="1">بالكامل</div>
+</div>
+<script>
+gsap.registerPlugin(CustomEase);
+CustomEase.create("outBack","M0,0 C0.34,1.56 0.64,1 1,1");   // same curve as the Python/EffectCraft versions
+CustomEase.create("outCubic","M0,0 C0.22,1 0.36,1 1,1");
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#a",{yPercent:100,scale:1.16},{yPercent:0,scale:1,duration:.52,ease:"outBack"},0.2)
+  .fromTo("#b",{opacity:0,x:42},{opacity:1,x:0,duration:.42,ease:"outCubic"},0.7);
+window.__timelines["main"]=tl; tl.seek(0);
+</script></body></html>
