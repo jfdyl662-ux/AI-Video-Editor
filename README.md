@@ -1,42 +1,33 @@
-# AI Video Editor
+# Video series workflow (handoff between AI agents)
 
-Cloud-first Arabic short-form video editing workspace combining [EffectCraft](https://github.com/storytold/effectcraft) for compositing/rendering experiments with [Freefield](https://github.com/neuregex/freefield) for open-weight image, video, VFX and audio workflows built on ComfyUI.
+The owner makes a YouTube series. Each episode = narration audio + script text + AI-generated clips + shared brand (mark, fonts). One AI starts an episode, another may finish it, so **everything needed to continue lives in the episode folder as notes**.
 
-## Cloud development (GitHub Codespaces)
+## Reading order for an agent
+1. `AGENTS.md` (repo root) → this file
+2. `series/INSTRUCTIONS.md` — how to edit (sync, typography, Bezier motion, transitions, rendering, lessons)
+3. `series/TOOLS.md` — registry of tools/repos to navigate to (EffectCraft, lemo-opuscar, owner's repo), decision table, navigation protocol
+4. `series/brand/brand.md` — mark, palette, fonts and their roles (shared by all episodes)
+5. `series/episodes/<episode>/status.md` — **current state and the NEXT STEP**; then `script.md`, `assets.md`
 
-1. Open this repository on GitHub.
-2. Select **Code → Codespaces → Create codespace on main**.
-3. The dev container installs Rust, FFmpeg, Node.js 22 and Python, then clones Freefield to `/workspaces/freefield` and installs its Node dependencies.
-4. Freefield's source is available in the Codespace at `/workspaces/freefield`. Its app catalog and workflows can be inspected and validated there.
-5. EffectCraft can be built separately using the commands below.
+## When the owner sends a new script
+1. Copy `episodes/TEMPLATE` to `episodes/epNN-short-slug/`.
+2. Save the script in `script.md` **verbatim** (never rewrite it; list any inconsistencies you notice in `status.md` instead).
+3. Fill `assets.md` (which clip/image covers which beat; where each file is stored).
+4. Set `status.md` → `script received`, write the next step. Continue with `INSTRUCTIONS.md` if you have the media; otherwise leave the note for the next agent.
 
-## Freefield integration
+## Rules
+- Never edit the owner's original files; add folders only. Work on a branch / PR when you can.
+- Media (mp4/mp3/fonts/psd) is **not** committed (size). `assets.md` records where it is; the owner places it in `episodes/<ep>/assets/` (git-ignored) or shares a link.
+- End every session by updating `status.md`: what is done, what is verified vs. not, commands used, open issues, next step.
+- Be honest about uncertainty (word timing is approximate ±0.1 s unless a real ASR was used). Never fabricate scientific/historical imagery or data.
+- Reply to the owner in Arabic.
 
-Freefield is an external engine dependency, not copied into this repository. The `.github/workflows/freefield-integration.yml` workflow checks out the upstream project on every push/PR and runs its catalog validation, tests and TypeScript type-check.
-
-**The Freefield source integration is validated.** The workflow completed successfully: catalog validation, all 86 tests, and TypeScript type-check passed.
-
-Actual AI generation requires a separate GPU backend, model storage, and any required Hugging Face license/token access. Codespaces and ordinary GitHub-hosted Actions runners do not provide the dedicated GPU environment required for its video models.
-
-**Next deployment step:** follow [our Freefield GPU setup guide](docs/FREEFIELD-CLOUD-SETUP.md). It documents the official RunPod deployment, GPU/storage requirements, video model packs and safe handling of tokens. GPU rental is paid and is not started automatically.
-
-## EffectCraft smoke test
-
-```bash
-git clone --depth 1 https://github.com/storytold/effectcraft.git /tmp/effectcraft
-cd /tmp/effectcraft
-cargo build --release -p effectcraft-cli
-cargo run --release -p effectcraft-cli -- render --out /tmp/effectcraft-demo.mp4
+## Layout
 ```
-
-This renders EffectCraft's built-in demo headlessly. It is an engine smoke test, not the user's finished edit.
-
-## Current scope and limitations
-
-- Codespaces setup for EffectCraft plus Freefield source/dependencies.
-- GitHub Actions validation of the upstream Freefield catalog, tests and types.
-- EffectCraft CLI smoke-test workflow.
-- GPU inference and model weights are not installed by these checks.
-- A unified editing agent that automatically turns narration, a script and reference footage into a finished MP4 is still a separate development stage.
-
-Never upload private or sensitive media to public workflows.
+series/
+  README.md  INSTRUCTIONS.md  TOOLS.md
+  brand/brand.md
+  engine/python_pipeline/   # verified end-to-end renderer (Pillow RAQM + OpenCV + ffmpeg)
+  engine/effectcraft/       # EffectCraft project generator (built, frames NOT yet reviewed)
+  episodes/TEMPLATE/  episodes/ep01-nine-stories/
+```
